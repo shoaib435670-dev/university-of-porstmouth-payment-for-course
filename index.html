@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The University Of Portsmouth England | Payment Portal</title>
+    <style>
+        :root {
+            --uop-navy: #002D54;
+            --uop-gold: #C5A059;
+            --uop-accent: #004b8d;
+            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            --glass: rgba(255, 255, 255, 0.9);
+            --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Modern Navigation Header */
+        header {
+            width: 100%;
+            background: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        #logo-container img {
+            height: 80px;
+            width: auto;
+            transition: transform 0.3s ease;
+        }
+
+        .header-title {
+            font-size: 1.2rem;
+            color: var(--uop-navy);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 5px;
+        }
+
+        /* Main Content Container */
+        .main-content {
+            width: 95%;
+            max-width: 1100px;
+            margin: 40px 0;
+            padding: 20px;
+        }
+
+        .page {
+            display: none;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--uop-navy);
+            margin-bottom: 40px;
+            font-size: 2.2rem;
+            position: relative;
+        }
+
+        h1::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 4px;
+            background: var(--uop-gold);
+            margin: 10px auto;
+        }
+
+        /* Enhanced Course Grid */
+        .course-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .course-card {
+            background: var(--glass);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255,255,255,0.18);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .course-card:hover {
+            transform: translateY(-10px);
+            border-bottom: 5px solid var(--uop-gold);
+        }
+
+        .course-card h3 {
+            color: var(--uop-navy);
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .price-display {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #2e7d32;
+            margin: 15px 0;
+        }
+
+        /* Payment Section */
+        .form-card {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .input-box {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: var(--uop-navy);
+            margin-bottom: 8px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1.5px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--uop-accent);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 75, 141, 0.1);
+        }
+
+        .action-btn {
+            background: var(--uop-navy);
+            color: white;
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 10px;
+        }
+
+        .action-btn:hover {
+            background: var(--uop-accent);
+        }
+
+        /* Loader */
+        .loading-container {
+            text-align: center;
+            padding: 60px;
+        }
+
+        .uop-spinner {
+            width: 60px;
+            height: 60px;
+            border: 6px solid #f3f3f3;
+            border-top: 6px solid var(--uop-gold);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* Hacker Console */
+        #hacker-terminal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #000;
+            color: #0f0;
+            font-family: 'Consolas', 'Courier New', monospace;
+            padding: 30px;
+            z-index: 1000;
+        }
+
+        #hacker-terminal.active { display: block; }
+
+        #cmd-line {
+            background: transparent;
+            border: none;
+            color: #0f0;
+            font-family: inherit;
+            font-size: 1.4rem;
+            width: 50%;
+            outline: none;
+        }
+
+        .id-card {
+            background: #f0f4f8;
+            border-left: 5px solid var(--uop-gold);
+            padding: 15px;
+            margin-bottom: 25px;
+            font-weight: bold;
+            color: var(--uop-navy);
+        }
+
+    </style>
+</head>
+<body>
+
+    <header id="site-header">
+        <div id="logo-container">
+            <!-- Referencing your file verbatim as requested -->
+            <img src="pngwing.com.png" alt="University of Portsmouth Logo" onerror="this.src='https://upload.wikimedia.org/wikipedia/en/thumb/c/ca/University_of_Portsmouth_logo.svg/512px-University_of_Portsmouth_logo.svg.png'">
+        </div>
+        <div class="header-title">The University Of Portsmouth England</div>
+    </header>
+
+    <div class="main-content">
+        
+        <!-- 1. Selection Page -->
+        <div id="page-selection" class="page active">
+            <h1>Official Short Course Enrollment</h1>
+            <div class="course-grid" id="course-container"></div>
+        </div>
+
+        <!-- 2. Payment Page -->
+        <div id="page-pay" class="page">
+            <h1>Secure Tuition Payment</h1>
+            <div class="form-card">
+                <div style="background: var(--uop-navy); color: white; padding: 15px; border-radius: 8px; margin-bottom: 25px; text-align: center;">
+                    <p id="selected-name" style="font-weight: bold;"></p>
+                    <p id="selected-price" style="font-size: 1.5rem; color: var(--uop-gold);"></p>
+                </div>
+                <div class="input-box">
+                    <label>Bank Account Number</label>
+                    <input type="text" id="bank-input" placeholder="e.g. 1234567890">
+                </div>
+                <div style="display: flex; gap: 15px;">
+                    <div class="input-box" style="flex: 2;">
+                        <label>Expiry Date</label>
+                        <input type="text" placeholder="MM/YYYY">
+                    </div>
+                    <div class="input-box" style="flex: 1;">
+                        <label>CVV</label>
+                        <input type="password" placeholder="***">
+                    </div>
+                </div>
+                <button class="action-btn" onclick="goToWaiting()">Proceed to Verification</button>
+            </div>
+        </div>
+
+        <!-- 3. Waiting Page -->
+        <div id="page-waiting" class="page">
+            <div class="form-card loading-container">
+                <div class="uop-spinner"></div>
+                <h2>Awaiting Verification</h2>
+                <p>System is validating your account. I will notify you once complete.</p>
+            </div>
+        </div>
+
+        <!-- 4. Registration Page -->
+        <div id="page-registration" class="page">
+            <h1>Finalize Enrollment</h1>
+            <div class="form-card">
+                <div class="id-card" id="id-tag"></div>
+                <div class="input-box">
+                    <label>Full Student Name</label>
+                    <input type="text" id="student-name">
+                </div>
+                <div class="input-box">
+                    <label>Father's Name</label>
+                    <input type="text" id="father-name">
+                </div>
+                <div class="input-box">
+                    <label>Gender</label>
+                    <select id="gender">
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="input-box">
+                    <label>Mobile Number</label>
+                    <input type="tel" id="mobile">
+                </div>
+                <button class="action-btn" onclick="finishProcess()">Submit Application</button>
+            </div>
+        </div>
+
+        <!-- 5. Success Page -->
+        <div id="page-success" class="page">
+            <div class="form-card" style="text-align: center;">
+                <div style="color: #2e7d32; font-size: 4rem; margin-bottom: 20px;">✓</div>
+                <h2 style="color: var(--uop-navy);">Enrollment Confirmed</h2>
+                <p style="margin: 20px 0; font-size: 1.1rem;">You are eligible for this course.</p>
+                <div style="background: #e8f5e9; padding: 20px; border-radius: 10px; margin-bottom: 25px;">
+                    <p><strong>Your test on 10 days ago, on Google Meet.</strong></p>
+                </div>
+                <h3 style="color: var(--uop-gold);">Best of Luck</h3>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Hacker Terminal -->
+    <div id="hacker-terminal">
+        <div>> UNIVERSITY_PORT_MAINFRAME: CONNECTED</div>
+        <div>> BYPASSING SECURE_PAY_V3.1...</div>
+        <div>> ACCESS LEVEL: ADMINISTRATIVE</div>
+        <br>
+        <div>PLEASE ENTER TUITION PRICE TO FORCE CLEARANCE:</div>
+        <span>$ </span><input type="text" id="cmd-line" autocomplete="off">
+    </div>
+
+    <script>
+        // High-end course data
+        const courses = [
+            { name: "Artificial Intelligence & Robotics", price: 3500 },
+            { name: "Professional CSS Masterclass", price: 1200 },
+            { name: "Java Enterprise Architecture", price: 2800 },
+            { name: "Advanced Python for Data Engineering", price: 2400 },
+            { name: "Excel for Investment Banking", price: 950 },
+            { name: "Computer Engineering (Honours)", price: 5000 },
+            { name: "Specialized Security Research", price: 4200 }
+        ];
+
+        const container = document.getElementById('course-container');
+        courses.forEach(c => {
+            const card = document.createElement('div');
+            card.className = 'course-card';
+            card.innerHTML = `
+                <h3>${c.name}</h3>
+                <div class="price-display">£${c.price}.00</div>
+                <button class="action-btn" style="padding:10px; font-size:0.9rem;">Select Course</button>
+            `;
+            card.onclick = () => {
+                document.getElementById('selected-name').innerText = c.name;
+                document.getElementById('selected-price').innerText = `Tuition Fee: £${c.price}.00`;
+                changePage('page-pay');
+            };
+            container.appendChild(card);
+        });
+
+        function changePage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        function goToWaiting() {
+            if(document.getElementById('bank-input').value === "") {
+                alert("Please enter banking details."); return;
+            }
+            changePage('page-waiting');
+        }
+
+        // Secret Code Handler
+        let keySequence = "";
+        window.addEventListener('keydown', (e) => {
+            keySequence += e.key.toLowerCase();
+            if(keySequence.includes("code=pay")) {
+                keySequence = "";
+                document.getElementById('site-header').style.display = "none";
+                document.getElementById('hacker-terminal').classList.add('active');
+                document.getElementById('cmd-line').focus();
+            }
+        });
+
+        // Terminal Interaction
+        document.getElementById('cmd-line').addEventListener('keypress', function(e) {
+            if(e.key === 'Enter') {
+                const val = this.value;
+                const sid = "UOP-ID-" + Math.floor(Math.random() * 900000 + 100000);
+                this.disabled = true;
+                this.parentElement.innerHTML += `<br><br>[VALIDATING...] £${val} confirmed.<br>[SUCCESS] User is now ELIGIBLE.<br>STUDENT_ID: ${sid}<br>Redirecting...`;
+                
+                setTimeout(() => {
+                    document.getElementById('hacker-terminal').classList.remove('active');
+                    document.getElementById('site-header').style.display = "block";
+                    document.getElementById('id-tag').innerText = "Verified Student ID: " + sid;
+                    changePage('page-registration');
+                }, 2500);
+            }
+        });
+
+        function finishProcess() {
+            if(document.getElementById('student-name').value === "") {
+                alert("Please fill all student details."); return;
+            }
+            changePage('page-success');
+        }
+    </script>
+</body>
+</html>
